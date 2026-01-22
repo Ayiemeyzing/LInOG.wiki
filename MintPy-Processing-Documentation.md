@@ -34,7 +34,7 @@ This Wiki documents the complete workflow for loading and processing **ALOS PALS
 15. [Geocoding & Export](#step-15-geocoding--export)
 16. [Post-Processing (Deramping)](#step-16-post-processing-deramping)
 17. [Execution Summary](#execution-summary)
-18. [Troubleshooting:  File Mismatch Solutions](#troubleshooting-file-mismatch-solutions)
+18. [Troubleshooting:  File Mismatch Solutions](#troubleshooting:-file-mismatch-solutions)
 
 ---
 

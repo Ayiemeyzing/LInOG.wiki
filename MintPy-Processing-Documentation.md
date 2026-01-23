@@ -4,7 +4,7 @@
 
 This Wiki documents the complete workflow for loading and processing **ALOS PALSAR FBD data (Path 448 Frame 0290)** processed with ISCE (`stripmapStack. py`) into MintPy's `smallbaselineApp.py` pipeline.
 
-**Objective:** Enable anyone—even non-specialists—to process ALOS data with MintPy when automated data loaders fail.
+**Objective:** Enable anyone to process ALOS data with MintPy when automated data loaders fail.
 
 **Key Challenge:** The standard `mintpy.load.processor = isce` failed due to: 
 - Metadata crashes (`KeyError: HEIGHT`)
@@ -1005,7 +1005,7 @@ save_kmz.py geo/geo_velocity_deramped_04.h5 \
 
 ## Conclusion
 
-This workflow demonstrates that **any ALOS ISCE dataset can be processed with MintPy**, even when: 
+This workflow demonstrates that **ALOS ISCE dataset can be processed with MintPy**, even when: 
 - Automated loaders fail
 - Metadata is missing or incompatible
 - Data types are mismatched

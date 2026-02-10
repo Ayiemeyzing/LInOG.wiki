@@ -41,7 +41,7 @@ linog/insar/448/0290/
 ```
 
 ### Key Files Required
-- `smallbaselineApp.cfg` (provided in your upload)
+- [smallbaselineApp](#smallbaselineApp)
 - ISCE stripmapStack outputs (interferograms, coherence, geometry)
 
 ---
@@ -630,6 +630,7 @@ mintpy.save.kmz             = yes   # Generate KMZ
 ## Appendix: Configuration Summary
 
 ### Critical Parameters for LInOG Processing
+## smallbaselineApp
 
 ```cfg
 ########## Load Data ##########

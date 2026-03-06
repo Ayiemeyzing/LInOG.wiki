@@ -29,9 +29,8 @@
   - [3.4 Unpack All Data into SLC Directory](#34-step-3-unpack-all-data-into-slc-directory)
 - [4. DEM Preparation](#4-dem-preparation)
   - [4.1 Create Your NASA EarthData .netrc File](#41-step-1-create-your-nasa-earthdata-netrc-file)
-  - [4.2 Copy the Pre-Made LInOG DEM](#42-step-2a-copy-the-pre-made-linog-dem-recommended)
-  - [4.3 Download Your Own SRTM DEM](#43-step-2b-download-your-own-srtm-dem)
-  - [4.4 IfSAR DEM](#44-ifsar-dem)
+  - [4.2 Download the SRTM DEM](#42-step-2-download-the-srtm-dem)
+  - [4.3 IfSAR DEM](#43-ifsar-dem)
 - [5. Stack Configuration & Baselines](#5-stack-configuration--baselines)
   - [5.1 Key Concepts](#51-key-concepts)
   - [5.2 Generate the Baseline Plot](#52-step-1-generate-the-baseline-plot)
@@ -65,7 +64,7 @@
 Here is the big picture of what you'll be doing, from raw data to results:
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
+┌─────────────────────────────────────────────��───────────────────┐
 │                    LInOG InSAR Pipeline                         │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
@@ -81,7 +80,7 @@ Here is the big picture of what you'll be doing, from raw data to results:
 │  🔑 STEP 4: Set up .netrc credentials      (vim ~/.netrc)       │
 │       │                                                         │
 │       ▼                                                         │
-│  🏔️ STEP 5: Prepare DEM (elevation model)  (dem.py / copy)     │
+│  🏔️ STEP 5: Download DEM (elevation model) (dem.py)            │
 │       │                                                         │
 │       ▼                                                         │
 │  📊 STEP 6: Configure stack & baselines    (stackStripMap.py)   │
@@ -132,7 +131,7 @@ Here is the big picture of what you'll be doing, from raw data to results:
    - 💡 = Tip or explanation
    - ⚠️ = Warning — pay attention!
    - 📋 = Checklist item
-   - ���� = Where to look for more info
+   - 🔍 = Where to look for more info
    - ✅ = Verification step — how to check it worked
 
 > **Started:** 18 December 2025 by jdbd
@@ -398,8 +397,6 @@ Understanding where files live is critical. Here's the directory structure used 
 │   └── poststep04_cleanup.py
 │
 ├── data/                            ← 📂 Shared datasets
-│   ├── dems/
-│   │   └── srtm/linog/DEM/         ← Pre-stitched SRTM DEM for LInOG
 │   └── alos/                        ← Raw ALOS PALSAR data archive
 │
 └── home/                            ← 👤 User home directories
@@ -408,7 +405,7 @@ Understanding where files live is critical. Here's the directory structure used 
             └── linog/
                 └── insar/
                     └── [track]/     ← e.g., 448
-                        └��─ [frame]/ ← e.g., 0290
+                        └── [frame]/ ← e.g., 0290
                             ├── raw/         ← Symlinks to source data
                             ├── unzipped/    ← Unzipped ALOS files
                             ├── SLC/         ← Unpacked SLC images
@@ -613,7 +610,7 @@ ls SLC/ | wc -l
 > 1. Remove the topographic phase (the radar signal change caused by terrain, not ground movement)
 > 2. Geocode results (place them on a map)
 
-> ⚠️ **Important:** You **must** set up your `.netrc` credentials file **before** downloading a DEM. Even if you plan to copy the pre-made DEM, set up `.netrc` now — you'll need it for other downloads later.
+> ⚠️ **Important:** You **must** set up your `.netrc` credentials file **before** downloading a DEM. The `dem.py` script authenticates against NASA servers automatically using this file.
 
 ---
 
@@ -667,36 +664,9 @@ cat ~/.netrc
 
 ---
 
-## 4.2 Step 2a: Copy the Pre-Made LInOG DEM (Recommended)
+## 4.2 Step 2: Download the SRTM DEM
 
-A stitched SRTM DEM already exists for the LInOG study area. This is the fastest option and **does not require downloading anything**.
-
-```bash
-# Make sure you're in your frame working directory
-cd ~/projects/linog/insar/448/0290
-
-# Copy the DEM directory
-cp -r /eggraid/data/dems/srtm/linog/DEM .
-```
-
-### ✅ Verify:
-```bash
-ls DEM/
-# You should see files like:
-# demLat_N14_N18_Lon_E120_E123.dem.wgs84
-# demLat_N14_N18_Lon_E120_E123.dem.wgs84.xml
-# demLat_N14_N18_Lon_E120_E123.dem.wgs84.vrt
-```
-
-> 💡 If you copied the pre-made DEM, you can **skip** Section 4.3 and go straight to [Section 5: Stack Configuration](#5-stack-configuration--baselines).
-
----
-
-## 4.3 Step 2b: Download Your Own SRTM DEM
-
-> Use this **only if** you are processing a different area outside the LInOG AOI, or need a custom DEM.
-
-> ⚠️ **Prerequisites:**
+> ⚠️ **Prerequisites before this step:**
 > - Your `~/.netrc` file **must** be configured (see [Section 4.1](#41-step-1-create-your-nasa-earthdata-netrc-file))
 > - ISCE2 must be loaded in your environment (`conda activate isce2` or equivalent)
 
@@ -732,6 +702,8 @@ dem.py -a stitch -b 14 18 120 123 -r -s 1 -c -u http://step.esa.int/auxdata/dem/
 > | `-s 1` | 1 arc-second resolution (~30 m pixel size) |
 > | `-c` | Correct for Earth's curvature |
 > | `-u http://...` | URL of the DEM data server (ESA STEP mirror) |
+>
+> 💡 **How do I find the bounding box for my area?** The coordinates should cover your entire study area with some margin. Your supervisor can provide these, or you can look up the approximate lat/lon bounds of your track/frame on the [ASF Data Search](https://search.asf.alaska.edu/). Double-check your coordinate bounds before running!
 
 ```bash
 # 4. Clean up temporary tile files (we only need the final stitched result)
@@ -765,7 +737,7 @@ ls -lh DEM/
 
 ---
 
-## 4.4 IfSAR DEM
+## 4.3 IfSAR DEM
 
 > 🚧 **Status: Pending / TO DO**
 >
@@ -1165,7 +1137,7 @@ tail -50 isce.log
 2. Check file permissions: `ls -la ~/.netrc` (should show `-rw-------`)
 3. Make sure all 3 lines are correct — no extra spaces or missing lines
 4. Test your credentials by logging in at [urs.earthdata.nasa.gov](https://urs.earthdata.nasa.gov)
-5. **Easiest fix:** Just copy the pre-made DEM (see [Section 4.2](#42-step-2a-copy-the-pre-made-linog-dem-recommended))
+5. Try again — sometimes the server is temporarily down
 
 ### Q: My `parallel` jobs are too slow or the server is unresponsive
 **A:** Reduce the number of parallel jobs:
@@ -1282,5 +1254,5 @@ cat run_files/run_03_geo2rdr_coarseResamp
 
 ---
 
-> 📅 **Guide started:** 18 December 2025 by jdbd & ajnj
+> 📅 **Guide started:** 18 December 2025 by jdbd
 > **Last updated:** 06 March 2026
